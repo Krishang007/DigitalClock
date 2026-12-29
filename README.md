@@ -2,7 +2,7 @@
 
 A 24-hour alarm clock written in VHDL for the DE10-Lite FPGA board. Six seven-segment displays show `HH:MM:SS`, and ten red LEDs flash when the clock matches the alarm. Group 23 developed the design in Quartus Prime and demonstrated it on hardware.
 
-> **Build status** — The project report lists 11 VHDL files. This repository contains nine. The full design needs `PreScale.vhd` for timekeeping and LED flashing. Its testbench, `prescale_tb.vhd`, is also missing.
+> **Timing issue** — At 50 MHz, [PreScale.vhd](PreScale.vhd) produces a rising edge every 33,554,432 cycles (0.671 seconds). The displayed clock runs about 49% fast. Accurate timekeeping requires 50,000,000 cycles between ticks.
 
 ## Using the clock
 
@@ -29,13 +29,13 @@ To set an alarm, enter Set Alarm. The display switches to the stored alarm time.
 
 ## Rebuilding in Quartus Prime
 
-1. Restore `PreScale.vhd` and add it alongside the six design files above. Keep the testbenches out of synthesis.
+1. Add all seven design files to a Quartus Prime project. Exclude the three `*_tb.vhd` simulation files from synthesis.
 2. Select the target FPGA and set `alarm_system` as the top-level entity. Recreate the pin assignments and clock constraints. The original Quartus project and constraints are absent.
 3. Check how the four logical button inputs map to the available hardware before programming the board.
-4. Verify the tick interval in simulation. At 50 MHz, successive one-second pulses must be 50,000,000 cycles apart. Using only the high bit of a free-running 25-bit counter as described in the report would give about 0.671 seconds between rising edges.
+4. For accurate timekeeping, adjust the timebase and verify a one-second interval between tick pulses in simulation.
 
 ## Verification
 
-The report describes a hardware demonstration and integrated testing of the controller. The repository includes component testbenches for [BCD conversion](bcd_coverter_tb.vhd), [button edges](edge_detection_tb.vhd) and [alarm notification](alarm_notification_tb.vhd). The notification test also requires the missing prescaler.
+The report describes a hardware demonstration and integrated testing of the controller. The repository includes component testbenches for [BCD conversion](bcd_coverter_tb.vhd), [button edges](edge_detection_tb.vhd) and [alarm notification](alarm_notification_tb.vhd). The original `prescale_tb.vhd` mentioned in the report is unavailable. It is only needed to reproduce the standalone prescaler simulation.
 
 For a repeatable controller test, check midnight rollover, paused timekeeping in both editing modes, alarm matching and dismissal, and hard reset.
