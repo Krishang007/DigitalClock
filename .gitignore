@@ -1,1 +1,13 @@
 .DS_Store
+
+# Local report, demo footage and backups
+/local/
+*.bak
+
+# Quartus and simulator output
+db/
+incremental_db/
+output_files/
+work/
+*.wlf
+work-obj*.cf
