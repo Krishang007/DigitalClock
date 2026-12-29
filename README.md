@@ -29,13 +29,37 @@ To set an alarm, enter Set Alarm. The display switches to the stored alarm time.
 
 ## Rebuilding in Quartus Prime
 
-1. Add all seven design files to a Quartus Prime project. Exclude the three `*_tb.vhd` simulation files from synthesis.
+1. Add all seven design files to a Quartus Prime project. Exclude the four `*_tb.vhd` simulation files from synthesis.
 2. Select the target FPGA and set `alarm_system` as the top-level entity. Recreate the pin assignments and clock constraints. The original Quartus project and constraints are absent.
 3. Check how the four logical button inputs map to the available hardware before programming the board.
 4. For accurate timekeeping, adjust the timebase and verify a one-second interval between tick pulses in simulation.
 
 ## Verification
 
-The report describes a hardware demonstration and integrated testing of the controller. The repository includes component testbenches for [BCD conversion](bcd_coverter_tb.vhd), [button edges](edge_detection_tb.vhd) and [alarm notification](alarm_notification_tb.vhd). The original `prescale_tb.vhd` mentioned in the report is unavailable. It is only needed to reproduce the standalone prescaler simulation.
+The report describes a hardware demonstration and integrated testing of the controller.
+
+### Simulation waveforms
+
+#### [Prescaler](prescale_tb.vhd)
+
+The testbench uses a 3-bit counter so the output repeats every eight input cycles. The hardware design uses 25 bits.
+
+![Input clock and divided output](prescaleTB.png)
+
+#### [Button edge detection](edge_detection_tb.vhd)
+
+![Clock, simulated button input and detector output](edgeTB.png)
+
+#### [Binary to BCD conversion](bcd_coverter_tb.vhd)
+
+The transition from 9 to 10 shows the ones digit returning to zero as the tens digit increments.
+
+![Binary input and separate tens and ones digits](BCDtb.png)
+
+#### [Alarm notification](alarm_notification_tb.vhd)
+
+![Clock and trigger signals with the ten-bit LED output](WaveformAlarmTB.png)
+
+### Controller checks
 
 For a repeatable controller test, check midnight rollover, paused timekeeping in both editing modes, alarm matching and dismissal, and hard reset.
